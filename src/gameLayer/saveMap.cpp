@@ -70,14 +70,22 @@ bool loadBlockDataFromFile(std::vector<Block> &blocks, int &w, int &h, const cha
 	f.read((char *)&w, sizeof(w));
 	f.read((char *)&h, sizeof(h));
 
+    auto cleanUp = [&]() {
+        w = 0;
+        h = 0;
+        blocks.clear();
+    };
+
+
 	if (!f || w <= 0 || h <= 0)
 	{
-		f.close();
+        f.close();
+        cleanUp();
 		return false;
 	}
 
-	if (w > 10000) { f.close(); return false; } // probably corrupt data
-	if (h > 10000) { f.close(); return false; } // probably corrupt data
+	if (w > 10000) { f.close(); cleanUp(); return false; } // probably corrupt data
+	if (h > 10000) { f.close(); cleanUp(); return false; } // probably corrupt data
 
 	// Read block data
 
@@ -96,10 +104,8 @@ bool loadBlockDataFromFile(std::vector<Block> &blocks, int &w, int &h, const cha
 
 				if (!f)
 				{
-					blocks.clear();
-					w = 0;
-					h = 0;
-					f.close();
+                    f.close();
+					cleanUp();
 					return false;
 				}
 
@@ -114,9 +120,8 @@ bool loadBlockDataFromFile(std::vector<Block> &blocks, int &w, int &h, const cha
 		default:
 		{
 			// incorrect version
-			w = 0;
-			h = 0;
 			f.close();
+			cleanUp();
 			return false;
 		}
 	}

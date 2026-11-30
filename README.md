@@ -14,6 +14,14 @@ Older Screenshots, kept to see the Progression:
 
 ### Planned enhancements / ideas after base implementation
 
+Current TODOS:
+- [ ] refactor worldgen
+- [ ] player to block ratio
+- [ ] biome
+- [ ] ores
+- [ ] some more structures
+
+Later:
 - [ ] Currently map initialization is not using the block variations
 - [ ] More Biomes
 - [ ] Better World Generation

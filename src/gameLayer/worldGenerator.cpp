@@ -4,6 +4,8 @@
 #include <memory>
 #include <iostream>
 #include <algorithm>
+#include <structure.h>
+#include <saveMap.h>
 
 /*
 TODOS:
@@ -35,6 +37,9 @@ void generateWorld(GameMap &gameMap, int seed)
 	int desertStart = getRandomInt(rng, 10, w - 210);
 	int desertEnd = desertStart + 100 + getRandomInt(rng, 0, 100);
 	if (desertEnd > w) { desertEnd = w; }
+
+	Structure treeStructure;
+	loadBlockDataFromFile(treeStructure.mapData, treeStructure.w, treeStructure.h,RESOURCES_PATH "structures/tree.bin");
 
 
 	std::unique_ptr<FastNoiseSIMD> dirtNoiseGenrator(FastNoiseSIMD::NewFastNoiseSIMD());
@@ -346,5 +351,40 @@ void generateWorld(GameMap &gameMap, int seed)
 	FastNoiseSIMD::FreeNoiseSet(simplexCavesNoise);
 
 	std::cout << "WORM COUNT: " << wormCount << '\n';
+
+
+	for(int x = 0; x < w; x++)
+	{
+		if (getRandomChance(rng, 0.04))
+		{
+			for(int y = 0; y < h; y++)
+			{
+				auto type = gameMap.getBlockUnsafe(x, y).type;
+				if(type == Block::air)
+				{
+					continue;
+				}
+
+				if (type == Block::grassBlock)
+				{
+					// plant tree
+					std::cout << "HelloTree" << std::endl;
+					Vector2 spawnPos{(float)x, (float)y};
+					spawnPos.x -= treeStructure.w/2;
+					spawnPos.y -= treeStructure.h;
+
+					treeStructure.pasteIntoMap(gameMap, spawnPos);
+
+					x += 3;
+
+					break;
+				}
+				else
+				{
+					break;
+				}
+			}
+		}
+	}
 
 }
