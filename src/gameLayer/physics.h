@@ -207,6 +207,15 @@ struct PhysicalEntity
 		acceleration += {0, 20.0};
 	}
 
+	void jump(float force)
+	{
+		// no acc change because the force happens in one frame only
+		if (downTouch)
+		{
+			velocity.y = -force;
+		}
+	}
+
 	Vector2 &getPosition()
 	{
 		return transform.pos;

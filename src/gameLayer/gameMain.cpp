@@ -14,6 +14,7 @@
 #include <saveMap.h>
 #include <cmath>
 #include <physics.h>
+#include "entities/slime.h"
 
 struct GameData 
 {
@@ -29,6 +30,7 @@ struct GameData
 	char saveName[100] = {};
 
 	PhysicalEntity player;
+	Slime slime;
 
 }gameData;
 
@@ -79,6 +81,9 @@ bool initGame()
 	gameData.player.teleport({32, 61});
 	gameData.player.transform.w = 0.9f;
 	gameData.player.transform.h = 1.8f;
+
+	// Slime test
+	gameData.slime.physics.teleport({40, 61});
 	
     return true;
 }
@@ -104,6 +109,7 @@ bool updateGame()
 	if(IsKeyDown(KEY_DOWN)) gameData.player.transform.pos.y += CAMERA_SPEED * deltaTime;
 	if(IsKeyPressed(KEY_PAGE_UP)) gameData.camera.zoom += 10.0f;
 	if(IsKeyPressed(KEY_PAGE_DOWN)) gameData.camera.zoom -= 10.0f;
+	if(IsKeyPressed(KEY_SPACE)) gameData.player.jump(10);
 
 #pragma endregion
 
@@ -118,7 +124,18 @@ bool updateGame()
 
 	gameData.camera.target = gameData.player.transform.pos;
 
-	gameData.player.updateFinal();
+	gameData.player.updateFinal(); 
+
+	// slime
+	std::ranlux24_base rng(std::random_device{}());
+
+	gameData.slime.update(deltaTime, rng, gameData.player.getPosition());
+
+	gameData.slime.physics.applyGravity();
+	
+	gameData.slime.physics.updateForces(deltaTime);
+	gameData.slime.physics.resolveConstrains(gameData.gameMap);
+	gameData.slime.physics.updateFinal();
 
 #pragma endregion
 
@@ -349,17 +366,12 @@ bool updateGame()
 			{20, 101, 250, 145});
 	}
 
-	Transform2D playerSprite = gameData.player.transform;
-	playerSprite.w = 1;
-	playerSprite.h = 2;
-
-	// move the sprite so that the bottom of the sprite matches the bottom of the collider
-	playerSprite.pos.y -= (playerSprite.h - gameData.player.transform.h) / 2;
-
+	gameData.slime.render(assetManager);
+	
 	DrawTexturePro(
 		assetManager.player,
 		{0,0, (float)assetManager.player.width, (float)assetManager.player.height},
-		playerSprite.getAABB(), // dest
+		getRectangleForEntity(gameData.player.transform, 1, 2),  // dest
 		{0, 0}, // origin
 		0.0f, 
 		WHITE
