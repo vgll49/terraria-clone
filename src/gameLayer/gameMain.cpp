@@ -12,6 +12,8 @@
 #include <worldGenerator.h>
 #include <structure.h>
 #include <saveMap.h>
+#include <cmath>
+#include <physics.h>
 
 struct GameData 
 {
@@ -25,6 +27,9 @@ struct GameData
 	Structure copyStructure;
 
 	char saveName[100] = {};
+
+	PhysicalEntity player;
+
 }gameData;
 
 AssetManager assetManager;
@@ -44,6 +49,21 @@ int getBlockVariation(int x, int y, int blockType)
     return getRandomInt(rng, 0, 3);
 }
 
+bool inPlayerRange(Vector2 playerPos, Vector2 blockPos)
+{
+	// calculating from block center
+    float dx = std::abs(blockPos.x + 0.5f - playerPos.x);
+    float dy = std::abs(blockPos.y +0.5f - playerPos.y);
+
+    // Within 2 block horizontally and vertically
+    // excludes the player's own position, maybe remove this later 
+    if (dx <= 2.0f && dy <= 2.0f && (dx > 0.001f || dy > 0.001f)) {
+        return true;
+    }
+
+    return false;
+}
+
 bool initGame()
 {
     assetManager.loadAll();
@@ -54,6 +74,11 @@ bool initGame()
 	gameData.camera.target = {20, 120}; // world-space center of view
 	gameData.camera.rotation = 0.0f;
 	gameData.camera.zoom = 10.0f;
+
+	// Player
+	gameData.player.teleport({32, 61});
+	gameData.player.transform.w = 0.9f;
+	gameData.player.transform.h = 1.8f;
 	
     return true;
 }
@@ -73,12 +98,24 @@ bool updateGame()
 	static float CAMERA_SPEED = 100;
 
 #pragma region camera movement
-	if(IsKeyDown(KEY_LEFT)) gameData.camera.target.x -= CAMERA_SPEED * deltaTime;
-	if(IsKeyDown(KEY_RIGHT)) gameData.camera.target.x += CAMERA_SPEED * deltaTime;
-	if(IsKeyDown(KEY_UP)) gameData.camera.target.y -= CAMERA_SPEED * deltaTime;
-	if(IsKeyDown(KEY_DOWN)) gameData.camera.target.y += CAMERA_SPEED * deltaTime;
+	if(IsKeyDown(KEY_LEFT)) gameData.player.transform.pos.x -= CAMERA_SPEED * deltaTime;
+	if(IsKeyDown(KEY_RIGHT)) gameData.player.transform.pos.x += CAMERA_SPEED * deltaTime;
+	if(IsKeyDown(KEY_UP)) gameData.player.transform.pos.y -= CAMERA_SPEED * deltaTime;
+	if(IsKeyDown(KEY_DOWN)) gameData.player.transform.pos.y += CAMERA_SPEED * deltaTime;
 	if(IsKeyPressed(KEY_PAGE_UP)) gameData.camera.zoom += 10.0f;
 	if(IsKeyPressed(KEY_PAGE_DOWN)) gameData.camera.zoom -= 10.0f;
+
+#pragma endregion
+
+#pragma region entities
+
+	gameData.player.applyGravity();
+
+	gameData.player.updateForces(deltaTime);
+
+	gameData.camera.target = gameData.player.transform.pos;
+
+	gameData.player.updateFinal();
 
 #pragma endregion
 
@@ -308,6 +345,25 @@ bool updateGame()
 		DrawRectangleLinesEx(rect, 0.1,
 			{20, 101, 250, 145});
 	}
+
+	Transform2D playerSprite = gameData.player.transform;
+	playerSprite.w = 1;
+	playerSprite.h = 2;
+
+	// move the sprite so that the bottom of the sprite matches the bottom of the collider
+	playerSprite.pos.y -= (playerSprite.h - gameData.player.transform.h) / 2;
+
+	DrawTexturePro(
+		assetManager.player,
+		{0,0, (float)assetManager.player.width, (float)assetManager.player.height},
+		playerSprite.getAABB(), // dest
+		{0, 0}, // origin
+		0.0f, 
+		WHITE
+	);
+
+	DrawRectangleLinesEx(gameData.player.transform.getAABB(), 0.1,
+			{20, 101, 250, 145});
 
 	EndMode2D();
 

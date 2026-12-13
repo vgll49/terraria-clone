@@ -16,7 +16,7 @@ Older Screenshots, kept to see the Progression:
 
 Current TODOS:
 - [ ] refactor worldgen
-- [ ] player to block ratio
+- [ ] player to block ratio (i dont like 2 to 1, smaller)
 - [ ] biome
 - [ ] ores
 - [ ] some more structures
@@ -25,6 +25,7 @@ Later:
 - [ ] Currently map initialization is not using the block variations
 - [ ] More Biomes
 - [ ] Better World Generation
+- [ ] Structure System for Biomes (like Desert -> Cactus, Snow -> Snowytree etc.)
 - [ ] Character Creation
 - [ ] Implement a basic fragment shader for underground lighting
 

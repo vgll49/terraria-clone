@@ -7,5 +7,6 @@ void AssetManager::loadAll()
     frame = LoadTexture(RESOURCES_PATH "frame.png");
     tree_textures = LoadTexture(RESOURCES_PATH "treetextures.png");
     backgroundTextures = LoadTexture(RESOURCES_PATH "texturesWithBackgroundVersion.png");
+    player = LoadTexture(RESOURCES_PATH "player.png");
     
 }

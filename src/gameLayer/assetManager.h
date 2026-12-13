@@ -9,7 +9,7 @@ struct AssetManager
     Texture2D frame =  {};
     Texture2D tree_textures = {};
     Texture2D backgroundTextures = {};
-
+    Texture2D player = {};
 
     void loadAll();
 };
