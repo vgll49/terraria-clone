@@ -4,8 +4,9 @@ Toy project to learn low level gamedev fundamentals with C++ and raylib.
 
 ## Current state:
 
-Currently working on worldgen and predefined structures.
+Currently working on worldgen and predefined structures. Recently added the collision system. 
 
+![progress_three](resources/progress_three.png)
 
 ![progress_two](resources/progress_two.png)
 
@@ -23,6 +24,7 @@ Current TODOS:
 
 Later:
 - [ ] Currently map initialization is not using the block variations
+- [ ] Player can decide which block variation to place
 - [ ] More Biomes
 - [ ] Better World Generation
 - [ ] Structure System for Biomes (like Desert -> Cactus, Snow -> Snowytree etc.)

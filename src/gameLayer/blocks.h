@@ -91,7 +91,7 @@ struct Block
     std::uint16_t type = 0;
 
 	// TODO: use this later to let player also decide what kind of variation to place
-	std::uint8_t variation = 0; // this may behave like a char, switch to int? 
+	std::uint16_t variation = 0; // this may behave like a char, switch to int? 
 
 
 	void sanitize()
@@ -100,6 +100,63 @@ struct Block
 		{
 			type = 0;
 		}
+	}
+
+	bool isCollidable()
+	{
+		switch (type)
+		{
+			case air:
+			case leaves:
+			case platform:
+			case workBench:
+			case painting:
+			case sappling:
+			case door:
+			case jar:
+			case table:
+			case wordrobe:
+			case bookShelf:
+			case icePlatform:
+			case iceTable:
+			case iceWordrobe:
+			case iceBookShelf:
+			case sandPlatform:
+			case sandTable:
+			case sandWordrobe:
+			case sandBookShelf:
+			case bonePlatform:
+			case boneBench:
+			case boneWordrobe:
+			case boneBookShelf:
+			case woodLog:
+			case dirtWall:
+			case stoneWall:
+			case woodWall:
+			case sandStoneWall:
+			case brickWall:
+			case glassWall:
+			case copperBlockWall:
+			case silverBlockWall:
+			case goldBlockWall:
+			case snowWall:
+			case sandWall:
+			case stoneBricksWall:
+			case rubyBlockWall:
+			case heroglyphWall:
+			case blueRubyWall:
+			case plankedWall:
+			case snowBrickWall:
+			case boneBrickWall:
+			case pearlstoneWall:
+			case mithrilWall:
+			case cherryLeavesWall:
+				return false;
+			default:
+				return true;
+		}
+
+		return false;
 	}
 };
 

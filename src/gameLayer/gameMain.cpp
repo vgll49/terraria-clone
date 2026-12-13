@@ -113,6 +113,9 @@ bool updateGame()
 
 	gameData.player.updateForces(deltaTime);
 
+	// collision
+	gameData.player.resolveConstrains(gameData.gameMap);
+
 	gameData.camera.target = gameData.player.transform.pos;
 
 	gameData.player.updateFinal();
