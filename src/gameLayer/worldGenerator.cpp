@@ -368,7 +368,6 @@ void generateWorld(GameMap &gameMap, int seed)
 				if (type == Block::grassBlock)
 				{
 					// plant tree
-					std::cout << "HelloTree" << std::endl;
 					Vector2 spawnPos{(float)x, (float)y};
 					spawnPos.x -= treeStructure.w/2;
 					spawnPos.y -= treeStructure.h;

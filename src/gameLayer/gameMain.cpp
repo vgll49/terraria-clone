@@ -68,7 +68,7 @@ bool inPlayerRange(Vector2 playerPos, Vector2 blockPos)
 
 bool initGame()
 {
-    assetManager.loadAll();
+    assetManager.loadAllDefaultTextures();
 
 	generateWorld(gameData.gameMap);
     	
@@ -420,9 +420,22 @@ bool updateGame()
 				path.c_str());
 		}
 
+		if(ImGui::Button("Load Texture Pack"))
+		{
+			// call
+			assetManager.loadTexturePack("hdtextures", "texturePacks");
+		}
+
+		ImGui::SameLine();
+
+		if(ImGui::Button("Unload Texture Pack"))
+		{
+			assetManager.loadAllDefaultTextures();
+		}
 
 		ImGui::Separator();
-					
+
+			
 		for(int i = 0; i<Block::BLOCKS_COUNT; i++) 
 		{
 			auto atlas = getTextureAtlas(i, 0, 32, 32);

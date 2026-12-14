@@ -1,16 +1,19 @@
 #pragma once
 #include <raylib.h>
+#include <string>
 
 struct AssetManager 
 {   
- 
-    Texture2D dirt = {};
+
     Texture2D textures = {};
     Texture2D frame =  {};
     Texture2D tree_textures = {};
-    Texture2D backgroundTextures = {};
     Texture2D player = {};
     Texture2D slime = {};
 
-    void loadAll();
+    void loadAllDefaultTextures();
+
+    void unloadAll();
+
+    void loadTexturePack(std::string name, std::string path);
 };
