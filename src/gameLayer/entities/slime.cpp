@@ -1,39 +1,44 @@
 #include "slime.h"
 #include <assetManager.h>
 #include "helpers.h"
-#include "randomStuff.h"
+#include <randomStuff.h>
+#include <helpers.h>
+
+
 
 void Slime::render(AssetManager &assetManager)
 {
 
-    auto aabb = getRectangleForEntity(physics.transform, 1, 1);
+	auto aabb = getRectangleForEntity(physics.transform, 1, 1);
 
-    DrawTexturePro(
-        assetManager.slime,
-        getTextureAtlas(animation.positionX, animation.positionY, 32, 32),
-        aabb,
-        {0, 0},
-        0.0f,
-        WHITE
-    );
+	DrawTexturePro(
+		assetManager.slime,
+		getTextureAtlas(animation.positionX, animation.positionY, 32, 32),
+		aabb, // dest
+		{0, 0},// origin (top-left corner)
+		0.0f, // rotation
+		WHITE // tint
+	);
 
 }
 
-void Slime::update(float deltaTime, std::ranlux24_base rng, Vector2 playerPosition)
+
+
+bool Slime::update(float deltaTime, EntityUpdateData entityUpdateData)
 {
 
 	changeStateTimer -= deltaTime;
 
 	if (changeStateTimer < 0)
 	{
-		changeStateTimer = getRandomFloat(rng, 1, 7);
+		changeStateTimer = getRandomFloat(entityUpdateData.rng, 1, 7);
 
 
-		float distanceToPlayer = Vector2Distance(playerPosition, getPosition());
+		float distanceToPlayer = Vector2Distance(entityUpdateData.playerPosition, getPosition());
 
 		if (distanceToPlayer < 20)
 		{
-			if (getRandomChance(rng, 0.8))
+			if (getRandomChance(entityUpdateData.rng, 0.8))
 			{
 				currentState = STATE_CHASING;
 			}
@@ -52,56 +57,59 @@ void Slime::update(float deltaTime, std::ranlux24_base rng, Vector2 playerPositi
 	{
 		moveSpeed = 0;
 
-        animation.setAnimation(0); 
+		animation.setAnimation(0);  //staying
 	}
-    else
-    {
-        animation.setAnimation(1);
-    }
+	else
+	{
+		animation.setAnimation(1); //in air
+	}
 
 	jumpTimer -= deltaTime;
 
 	switch (currentState)
 	{
 
-        case STATE_WONDERING:
-        {
+	case STATE_WONDERING:
+	{
 
-            if (jumpTimer < 0)
-            {
-                jumpTimer = getRandomFloat(rng, 3, 12);
+		if (jumpTimer < 0)
+		{
+			jumpTimer = getRandomFloat(entityUpdateData.rng, 3, 12);
 
-                physics.jump(10);
-                moveSpeed = getRandomFloat(rng, -7, 7);
+			physics.jump(10);
+			moveSpeed = getRandomFloat(entityUpdateData.rng, -7, 7);
 
-            }
-
-        }
-        break;
+		}
 
 
-        case STATE_CHASING:
-        {
+	}
+	break;
 
-            if (jumpTimer < 0)
-            {
-                jumpTimer = getRandomFloat(rng, 2, 7);
 
-                physics.jump(10);
+	case STATE_CHASING:
+	{
 
-                if (playerPosition.x > getPosition().x)
-                {
-                    moveSpeed = getRandomFloat(rng, 1, 7);
-                }
-                else
-                {
-                    moveSpeed = -getRandomFloat(rng, 1, 7);
-                }
+		if (jumpTimer < 0)
+		{
+			jumpTimer = getRandomFloat(entityUpdateData.rng, 2, 7);
 
-            }
+			physics.jump(10);
 
-        }
-        break;
+			if (entityUpdateData.playerPosition.x > getPosition().x)
+			{
+				moveSpeed = getRandomFloat(entityUpdateData.rng, 1, 7);
+			}
+			else
+			{
+				moveSpeed = -getRandomFloat(entityUpdateData.rng, 1, 7);
+			}
+
+		}
+
+	}
+	break;
+
+
 	}
 
 	if (moveSpeed)
@@ -109,5 +117,7 @@ void Slime::update(float deltaTime, std::ranlux24_base rng, Vector2 playerPositi
 		getPosition().x += deltaTime * moveSpeed;
 	}
 
-    animation.update(deltaTime, 0.08, 7);
+	animation.update(deltaTime, 0.08, 7);
+
+	return true;
 }

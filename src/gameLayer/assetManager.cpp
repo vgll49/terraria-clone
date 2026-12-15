@@ -3,13 +3,23 @@
 #include <filesystem>
 #include <iostream>
 
-Texture2D loadPackedTexture(const std::filesystem::path& packDirectory,
-                           const char* fileName,
-                           const char* defaultPath)
-{
-    const std::string packedPath = (packDirectory / fileName).string();
+namespace fs = std::filesystem;
 
-    return LoadTexture(FileExists(packedPath.c_str()) ? packedPath.c_str() : defaultPath);
+Texture2D loadPackedTexture(
+    const fs::path& packDirectory,
+    const fs::path& fileName,
+    const fs::path& defaultPath)
+{
+    const fs::path packedPath = packDirectory / fileName;
+    const std::string packedPathString = packedPath.string();
+
+    if (FileExists(packedPathString.c_str()))
+        return LoadTexture(packedPathString.c_str());
+
+
+    // std::string_view here because raylib needs null terminated strings (C-style string)
+    const std::string defaultPathString = defaultPath.string();
+    return LoadTexture(defaultPathString.c_str());
 }
 
 void unloadTexture(Texture2D& texture)

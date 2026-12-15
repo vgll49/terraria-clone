@@ -15,6 +15,10 @@
 #include <cmath>
 #include <physics.h>
 #include "entities/slime.h"
+#include "entities/droppedItem.h"
+#include <entityIdHolder.h>
+
+
 
 struct GameData 
 {
@@ -30,13 +34,36 @@ struct GameData
 	char saveName[100] = {};
 
 	PhysicalEntity player;
-	Slime slime;
+	EntityHolder entities;
 
 }gameData;
 
 AssetManager assetManager;
 
-bool showImgui = false; 
+bool showImgui = false;
+
+void spawnSlime(Vector2 position)
+{
+	Slime slime;
+
+	slime.physics.teleport(position);
+
+	auto id = gameData.entities.idHolder.getEntityIdAndIncrement();
+
+	gameData.entities.entities[id] = std::make_unique<Slime>(slime);
+}
+
+void spawnDroppedItem(Vector2 position, int type)
+{
+	DroppedItem droppedItem;
+
+	droppedItem.teleport(position);
+	droppedItem.itemType = type;
+
+	auto id = gameData.entities.idHolder.getEntityIdAndIncrement();
+
+	gameData.entities.entities[id] = (std::make_unique<DroppedItem>(droppedItem));
+}
 
 int getBlockVariation(int x, int y, int blockType)
 {
@@ -73,7 +100,6 @@ bool initGame()
 	generateWorld(gameData.gameMap);
     	
 	// Camera
-	gameData.camera.target = {20, 120}; // world-space center of view
 	gameData.camera.rotation = 0.0f;
 	gameData.camera.zoom = 10.0f;
 
@@ -83,7 +109,8 @@ bool initGame()
 	gameData.player.transform.h = 1.8f;
 
 	// Slime test
-	gameData.slime.physics.teleport({40, 61});
+	spawnSlime({18, 60});
+	
 	
     return true;
 }
@@ -93,7 +120,10 @@ bool updateGame()
 	float deltaTime = GetFrameTime();
 	if (deltaTime > 1.f / 5) { deltaTime = 1 / 5.f; }
 
-	gameData.camera.offset = {GetScreenWidth()/ 2.0f, GetScreenHeight() / 2.0f};
+	gameData.camera.offset = {
+    static_cast<float>(GetScreenWidth() / 2),
+    static_cast<float>(GetScreenHeight() / 2)
+	};
 
 	ClearBackground({75, 75, 150, 255});
 
@@ -125,17 +155,43 @@ bool updateGame()
 	gameData.camera.target = gameData.player.transform.pos;
 
 	gameData.player.updateFinal(); 
-
-	// slime
+	
 	std::ranlux24_base rng(std::random_device{}());
 
-	gameData.slime.update(deltaTime, rng, gameData.player.getPosition());
+	// update all entities
+	for (auto it = gameData.entities.entities.begin(); it != gameData.entities.entities.end();)
+	{
+		EntityUpdateData updateData
+		{
+			gameData.player.getPosition(),
+			rng,
+			gameData.entities,
+			it->first
+		};
 
-	gameData.slime.physics.applyGravity();
-	
-	gameData.slime.physics.updateForces(deltaTime);
-	gameData.slime.physics.resolveConstrains(gameData.gameMap);
-	gameData.slime.physics.updateFinal();
+		bool shouldKill = false;
+
+		if (!it->second->update(deltaTime, updateData))
+		{
+			shouldKill = true;
+		}
+
+		if (shouldKill)
+		{
+			// erase returns the next valid iterator
+			it = gameData.entities.entities.erase(it);
+		}
+		else
+		{
+			// physics
+			it->second->physics.applyGravity();
+			it->second->physics.updateForces(deltaTime);
+			it->second->physics.resolveConstrains(gameData.gameMap);
+			it->second->physics.updateFinal();
+
+			++it;
+		}
+	}
 
 #pragma endregion
 
@@ -179,12 +235,16 @@ bool updateGame()
 			if (auto* b = gameData.gameMap.getBlockSafe(blockX, blockY);
 				b && b->type != Block::air)
 			{
+				spawnDroppedItem({static_cast<float>(blockX)+0.5f,static_cast<float>(blockY)+0.5f}, b->type);
+
 				*b = {};
 			}
 			else if (auto* b = gameData.gameMap.getBlockSafe(
 						blockX, blockY, MapLayer::Background);
 					b && b->type != Block::air)
 			{
+				spawnDroppedItem({static_cast<float>(blockX)+0.5f,static_cast<float>(blockY)+0.5f}, b->type);
+
 				*b = {};
 			}
 
@@ -366,8 +426,11 @@ bool updateGame()
 			{20, 101, 250, 145});
 	}
 
-	gameData.slime.render(assetManager);
-	
+	for(auto &e : gameData.entities.entities)
+	{
+		e.second->render(assetManager);
+	}
+
 	DrawTexturePro(
 		assetManager.player,
 		{0,0, (float)assetManager.player.width, (float)assetManager.player.height},
@@ -389,6 +452,8 @@ bool updateGame()
 
 		ImGui::SliderFloat("Camera zoom:", &gameData.camera.zoom, 10, 150);
 		ImGui::SliderFloat("Camera speed:", &CAMERA_SPEED, 5, 100);
+
+		if(ImGui::Button("spawn slime")) spawnSlime({30, 60});
 
 		if (ImGui::Button("Copy"))
 		{
