@@ -10,12 +10,16 @@ Texture2D loadPackedTexture(
     const fs::path& fileName,
     const fs::path& defaultPath)
 {
-    const fs::path packedPath = packDirectory / fileName;
+    
+    const fs::path packedPath = fs::path("../") / packDirectory / fileName;
     const std::string packedPathString = packedPath.string();
 
     if (FileExists(packedPathString.c_str()))
         return LoadTexture(packedPathString.c_str());
 
+        std::cout << "Working directory: " << fs::current_path() << '\n';
+    std::cout << "Pack directory: " << fs::absolute(packDirectory) << '\n';
+    std::cout << "Packed texture: " << fs::absolute(packedPath) << '\n';
 
     // std::string_view here because raylib needs null terminated strings (C-style string)
     const std::string defaultPathString = defaultPath.string();
