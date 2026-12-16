@@ -17,13 +17,16 @@ struct DroppedItem: public Entity
 		physics.transform.h = 0.8f;
 	}
 
+	// consider enum when more types are introduced. Int is fine for now i guess
 	int itemType = 0;
 	int itemCounter = 1;
 
 	void render(AssetManager &assetManager);
 
 	bool update(float deltaTime, EntityUpdateData entityUpdateData);
-
+	
+	int maxStackSize(int type);
+	
 	int getEntityType() { return EntityType_DroppedItem; };
 
 

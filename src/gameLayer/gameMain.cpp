@@ -53,11 +53,14 @@ void spawnSlime(Vector2 position)
 	gameData.entities.entities[id] = std::make_unique<Slime>(slime);
 }
 
-void spawnDroppedItem(Vector2 position, int type)
+void spawnDroppedItem(Vector2 position, int type, std::ranlux24_base &rng)
 {
 	DroppedItem droppedItem;
 
-	droppedItem.teleport(position);
+	float offset_x = getRandomFloat(rng, -0.1f, 0.1f);
+	std::cout << offset_x << '\n';
+
+	droppedItem.teleport({position.x + offset_x, position.y});
 	droppedItem.itemType = type;
 
 	auto id = gameData.entities.idHolder.getEntityIdAndIncrement();
@@ -235,7 +238,7 @@ bool updateGame()
 			if (auto* b = gameData.gameMap.getBlockSafe(blockX, blockY);
 				b && b->type != Block::air)
 			{
-				spawnDroppedItem({static_cast<float>(blockX)+0.5f,static_cast<float>(blockY)+0.5f}, b->type);
+				spawnDroppedItem({static_cast<float>(blockX)+0.5f,static_cast<float>(blockY)+0.5f}, b->type, rng);
 
 				*b = {};
 			}
@@ -243,7 +246,7 @@ bool updateGame()
 						blockX, blockY, MapLayer::Background);
 					b && b->type != Block::air)
 			{
-				spawnDroppedItem({static_cast<float>(blockX)+0.5f,static_cast<float>(blockY)+0.5f}, b->type);
+				spawnDroppedItem({static_cast<float>(blockX)+0.5f,static_cast<float>(blockY)+0.5f}, b->type, rng);
 
 				*b = {};
 			}
