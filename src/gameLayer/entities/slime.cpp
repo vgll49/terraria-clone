@@ -3,6 +3,9 @@
 #include "helpers.h"
 #include <randomStuff.h>
 #include <helpers.h>
+#include <iostream>
+#include "droppedItem.h"
+#include "entityIdHolder.h"
 
 
 
@@ -17,7 +20,7 @@ void Slime::render(AssetManager &assetManager)
 		aabb, // dest
 		{0, 0},// origin (top-left corner)
 		0.0f, // rotation
-		WHITE // tint
+		getSpriteTint() // tint
 	);
 
 }
@@ -26,6 +29,8 @@ void Slime::render(AssetManager &assetManager)
 
 bool Slime::update(float deltaTime, EntityUpdateData entityUpdateData)
 {
+	if(life <= 0) currentState = STATE_DYING;
+
 
 	changeStateTimer -= deltaTime;
 
@@ -106,6 +111,22 @@ bool Slime::update(float deltaTime, EntityUpdateData entityUpdateData)
 
 		}
 
+	}
+	break;
+
+	case STATE_DYING:
+	{
+		std::cout << "DYING OH NO" << '\n';
+		// call drop loot?
+		auto item = std::make_unique<DroppedItem>();
+
+		item->teleport(getPosition());
+		item->itemType = 1;
+
+		entityUpdateData.entityHolder.pendingSpawns.push_back(
+			std::move(item)
+		);
+		
 	}
 	break;
 

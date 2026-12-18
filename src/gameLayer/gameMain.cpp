@@ -17,6 +17,7 @@
 #include "entities/slime.h"
 #include "entities/droppedItem.h"
 #include <entityIdHolder.h>
+#include <player.h>
 
 
 
@@ -33,7 +34,7 @@ struct GameData
 
 	char saveName[100] = {};
 
-	PhysicalEntity player;
+	Player player;
 	EntityHolder entities;
 
 }gameData;
@@ -107,9 +108,9 @@ bool initGame()
 	gameData.camera.zoom = 10.0f;
 
 	// Player
-	gameData.player.teleport({32, 61});
-	gameData.player.transform.w = 0.9f;
-	gameData.player.transform.h = 1.8f;
+	gameData.player.physics.teleport({32, 61});
+	gameData.player.physics.transform.w = 0.9f;
+	gameData.player.physics.transform.h = 1.8f;
 
 	// Slime test
 	spawnSlime({18, 60});
@@ -136,28 +137,32 @@ bool updateGame()
 	static float CAMERA_SPEED = 100;
 
 #pragma region camera movement
-	if(IsKeyDown(KEY_LEFT)) gameData.player.transform.pos.x -= CAMERA_SPEED * deltaTime;
-	if(IsKeyDown(KEY_RIGHT)) gameData.player.transform.pos.x += CAMERA_SPEED * deltaTime;
-	if(IsKeyDown(KEY_UP)) gameData.player.transform.pos.y -= CAMERA_SPEED * deltaTime;
-	if(IsKeyDown(KEY_DOWN)) gameData.player.transform.pos.y += CAMERA_SPEED * deltaTime;
+	if(IsKeyDown(KEY_LEFT)) gameData.player.physics.transform.pos.x -= CAMERA_SPEED * deltaTime;
+	if(IsKeyDown(KEY_RIGHT)) gameData.player.physics.transform.pos.x += CAMERA_SPEED * deltaTime;
+	if(IsKeyDown(KEY_UP)) gameData.player.physics.transform.pos.y -= CAMERA_SPEED * deltaTime;
+	if(IsKeyDown(KEY_DOWN)) gameData.player.physics.transform.pos.y += CAMERA_SPEED * deltaTime;
 	if(IsKeyPressed(KEY_PAGE_UP)) gameData.camera.zoom += 10.0f;
 	if(IsKeyPressed(KEY_PAGE_DOWN)) gameData.camera.zoom -= 10.0f;
-	if(IsKeyPressed(KEY_SPACE)) gameData.player.jump(10);
+	if(IsKeyPressed(KEY_SPACE)) gameData.player.physics.jump(10);
 
 #pragma endregion
 
 #pragma region entities
 
-	gameData.player.applyGravity();
+	auto updateEntityPhysics = [&](auto &entity, bool applyGravity = true)
+	{
+		if (applyGravity) { entity.physics.applyGravity(); }
 
-	gameData.player.updateForces(deltaTime);
+		entity.physics.updateForces(deltaTime);
 
-	// collision
-	gameData.player.resolveConstrains(gameData.gameMap);
+		entity.physics.resolveConstrains(gameData.gameMap);
 
-	gameData.camera.target = gameData.player.transform.pos;
+		entity.physics.updateFinal();
+	};
 
-	gameData.player.updateFinal(); 
+	updateEntityPhysics(gameData.player, false);
+
+	gameData.camera.target = gameData.player.physics.transform.pos;
 	
 	std::ranlux24_base rng(std::random_device{}());
 
@@ -174,7 +179,9 @@ bool updateGame()
 
 		bool shouldKill = false;
 
-		if (!it->second->update(deltaTime, updateData))
+		if (!it->second->update(deltaTime, updateData)
+			|| it->second->life <= 0
+			)
 		{
 			shouldKill = true;
 		}
@@ -186,15 +193,23 @@ bool updateGame()
 		}
 		else
 		{
-			// physics
-			it->second->physics.applyGravity();
-			it->second->physics.updateForces(deltaTime);
-			it->second->physics.resolveConstrains(gameData.gameMap);
-			it->second->physics.updateFinal();
+			//physics
+			it->second->updateHitFlash(deltaTime);
+			updateEntityPhysics(*it->second);
 
 			++it;
 		}
 	}
+
+	for(auto& item : gameData.entities.pendingSpawns) 
+	{
+		auto id = gameData.entities.idHolder.getEntityIdAndIncrement();
+
+    	gameData.entities.entities.emplace(id, std::move(item));
+
+	}
+
+	gameData.entities.pendingSpawns.clear();
 
 #pragma endregion
 
@@ -234,6 +249,9 @@ bool updateGame()
 
 		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
 		{
+			// attack for testing just here now
+			gameData.player.attack(gameData.entities, Vector2{static_cast<float>(blockX), static_cast<float>(blockY)});
+
 			// TODO: later adapt this to some kind of mining system. So that IsMouseButtonDown and the layer does not change or some other way
 			if (auto* b = gameData.gameMap.getBlockSafe(blockX, blockY);
 				b && b->type != Block::air)
@@ -437,13 +455,13 @@ bool updateGame()
 	DrawTexturePro(
 		assetManager.player,
 		{0,0, (float)assetManager.player.width, (float)assetManager.player.height},
-		getRectangleForEntity(gameData.player.transform, 1, 2),  // dest
+		getRectangleForEntity(gameData.player.physics.transform, 1, 2),  // dest
 		{0, 0}, // origin
 		0.0f, 
 		WHITE
 	);
 
-	DrawRectangleLinesEx(gameData.player.transform.getAABB(), 0.1,
+	DrawRectangleLinesEx(gameData.player.physics.transform.getAABB(), 0.1,
 			{20, 101, 250, 145});
 
 	EndMode2D();
@@ -452,6 +470,21 @@ bool updateGame()
 		{
 
 		ImGui::Begin("Debug Stuff");
+
+		if (ImGui::Button("Hurt a slime"))
+		{
+			for (auto &e : gameData.entities.entities)
+			{
+
+				if (e.second->getEntityType() == EntityType_Slime)
+				{	
+					e.second->onHit();
+					e.second->takeDamage(3);
+					break;
+				}
+
+			}
+		}
 
 		ImGui::SliderFloat("Camera zoom:", &gameData.camera.zoom, 10, 150);
 		ImGui::SliderFloat("Camera speed:", &CAMERA_SPEED, 5, 100);

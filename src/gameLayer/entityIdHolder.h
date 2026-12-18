@@ -19,6 +19,8 @@ struct EntityHolder
 {
 	EntityIdHolder idHolder;
 
+	std::vector<std::unique_ptr<Entity>> pendingSpawns;
+
 	std::unordered_map<std::uint64_t, std::unique_ptr<Entity>> entities;
 
 };
