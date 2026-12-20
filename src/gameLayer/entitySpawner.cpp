@@ -39,19 +39,33 @@ void EntitySpawner::spawnEnemies(EntityHolder& entities, GameMap& map, Vector2 p
 
     if(enemySpawnTimer < 5.0f) return;
 
-
-    // 1. Generate a random tile position within the player's spawn range.
-    const int spawnRadius = enemyDespawnRange - 5;
     const int playerTileX = static_cast<int>(std::floor(playerPos.x));
     const int playerTileY = static_cast<int>(std::floor(playerPos.y));
 
+    const int searchRadius = static_cast<int>(std::ceil(enemyMaxSpawnRange));
 
-    const int x = getRandomInt(rng, playerTileX - spawnRadius, playerTileX + spawnRadius);
-    const int y = getRandomInt(rng, playerTileY - spawnRadius, playerTileY + spawnRadius);
+    const int x = playerTileX + getRandomInt(rng, -searchRadius, searchRadius);
+    const int y = playerTileY + getRandomInt(rng, -searchRadius, searchRadius);
 
+
+    const Vector2 candidatePos{
+        x + 0.5f,
+        y + 0.5f
+    };
+
+    const Vector2 diff = candidatePos - playerPos;
+
+    const float distanceSquared = diff.x * diff.x + diff.y * diff.y;
+
+    // check if its in the valid spawn range
+    if (distanceSquared < enemyMinSpawnRange * enemyMinSpawnRange ||
+        distanceSquared > enemyMaxSpawnRange * enemyMaxSpawnRange)
+    {
+        return;
+    } 
     
-
-    // 2. Check that the position is inside the map.
+    
+    // spawn if solid block under 
     if (auto* b = map.getBlockSafe(x, y))
     {
         auto* bBelow = map.getBlockSafe(x, y+1);
@@ -71,17 +85,12 @@ void EntitySpawner::spawnEnemies(EntityHolder& entities, GameMap& map, Vector2 p
 
 		    slime->teleport(spawnPoint);
             std::cout << "spawning slime at x: " << spawnPoint.x << "and y: " << spawnPoint.y <<  '\n';
-            // i could do like a animation in here
 
             entities.pendingSpawns.push_back(
                 std::move(slime)
             );
         }
     }
-
-    // 3. Check that the selected tile is air.
-    // 4. Check that the tile directly below it is solid ground.
-    // 5. If valid, queue an enemy in pendingSpawns.
 }
 
 void EntitySpawner::despawnEnemies(EntityHolder& entities, Vector2 playerPos, float deltaTime)

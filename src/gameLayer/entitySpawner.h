@@ -10,8 +10,14 @@ struct EntitySpawner
 {
     std::size_t maxEnemies = 10;
     
-    float enemySpawnTimer = 0.0f;
 
+    // spawning
+    float enemySpawnTimer = 0.0f;    
+    float enemyMinSpawnRange = 10.0f;
+    float enemyMaxSpawnRange = 20.0f;
+
+
+    // despawning
     float enemyDespawnRange = 25.0f;
     float critterDespawnRange = 20.0f;
     
