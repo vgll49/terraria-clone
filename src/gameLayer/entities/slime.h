@@ -19,6 +19,7 @@ struct Slime : Entity
 
 		life = getMaxLife();
 		hittable = true; 
+		isEnemy = true;
 	}
 
 	EntityAnimation animation;

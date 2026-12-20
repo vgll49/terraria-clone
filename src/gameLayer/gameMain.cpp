@@ -18,11 +18,15 @@
 #include "entities/droppedItem.h"
 #include <entityIdHolder.h>
 #include <player.h>
+#include <entitySpawner.h>
 
 
 
 struct GameData 
 {
+	// std::uint32_t worldSeed = 0;
+    // std::ranlux24_base rng{0};
+
     GameMap gameMap;
 	Camera2D camera;
 
@@ -36,6 +40,7 @@ struct GameData
 
 	Player player;
 	EntityHolder entities;
+	EntitySpawner entitySpawner;
 
 }gameData;
 
@@ -54,6 +59,8 @@ void spawnSlime(Vector2 position)
 	gameData.entities.entities[id] = std::make_unique<Slime>(slime);
 }
 
+
+// move in items.h .cpp later 
 void spawnDroppedItem(Vector2 position, int type, std::ranlux24_base &rng)
 {
 	DroppedItem droppedItem;
@@ -164,6 +171,7 @@ bool updateGame()
 
 	gameData.camera.target = gameData.player.physics.transform.pos;
 	
+	// move this in gameData at some point
 	std::ranlux24_base rng(std::random_device{}());
 
 	// update all entities
@@ -210,6 +218,8 @@ bool updateGame()
 	}
 
 	gameData.entities.pendingSpawns.clear();
+
+	gameData.entitySpawner.update(gameData.entities, gameData.gameMap,gameData.player.getPosition(), deltaTime, rng);
 
 #pragma endregion
 

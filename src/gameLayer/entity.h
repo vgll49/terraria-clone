@@ -35,8 +35,10 @@ struct Entity
 
 	float life = 1.0f;
 	float hitFlashTimer = 0.0f;
+	float outOfRangeTimer = 0.0f;
 
 	bool hittable = false;
+	bool isEnemy = false;
 
 	virtual ~Entity() = default;
 
