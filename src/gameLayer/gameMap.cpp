@@ -36,7 +36,7 @@ Block *GameMap::getBlockSafe(int x, int y, MapLayer layer)
     permaAssertCommentDevelopement(mapData.size() == w * h, "Map data not initialized");
     permaAssertCommentDevelopement(backgroundMapData.size() == w * h, "backgroundMapData Map data not initialized");
 
-    if(x < 0 || y < 0 || x >= w || y >= h) { return nullptr; }
+    if(isOutOfBounds(Vector2{static_cast<float>(x), static_cast<float>(y)})) { return nullptr; }
 
     int index = x + y * w;
 
@@ -46,3 +46,11 @@ Block *GameMap::getBlockSafe(int x, int y, MapLayer layer)
 
     return &mapData[index];
 }
+
+bool GameMap::isOutOfBounds(Vector2 pos) const 
+ {
+    if(pos.x < 0 || pos.y < 0 || pos.x >= w || pos.y >= h) 
+        return true;
+    
+    return false;
+ }

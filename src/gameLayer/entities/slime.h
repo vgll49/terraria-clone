@@ -11,6 +11,13 @@ struct AssetManager;
 
 struct Slime : Entity
 {
+	static constexpr int maxClimbHeight{2};
+
+	int currentState = STATE_WONDERING;
+	
+	float changeStateTimer = 1;
+	float jumpTimer = 5;
+	float moveSpeed = 0;
 
 	Slime()
 	{
@@ -20,6 +27,7 @@ struct Slime : Entity
 		life = getMaxLife();
 		hittable = true; 
 		isEnemy = true;
+		
 	}
 
 	EntityAnimation animation;
@@ -45,10 +53,7 @@ struct Slime : Entity
 
 	};
 
-	int currentState = STATE_WONDERING;
-	float changeStateTimer = 1;
-	float jumpTimer = 5;
-	float moveSpeed = 0;
+
 
 };
 

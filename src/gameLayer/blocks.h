@@ -160,7 +160,7 @@ struct Block
 	}
 };
 
-inline bool isWallBlock(std::uint16_t type)
+constexpr bool isWallBlock(std::uint16_t type)
 {
     switch (type)
     {

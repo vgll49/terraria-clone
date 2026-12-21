@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <blocks.h>
+#include <raylib.h>
 
 enum class MapLayer
 {
@@ -14,7 +15,6 @@ struct GameMap
 
     std::vector<Block> mapData;
     std::vector<Block> backgroundMapData;
-
     void create(int w, int h);
 
     Block &getBlockUnsafe(
@@ -28,5 +28,7 @@ struct GameMap
         int y, 
         MapLayer layer = MapLayer::Foreground // foreground by default
     );
+
+    bool isOutOfBounds(Vector2 pos) const;
 };
 
