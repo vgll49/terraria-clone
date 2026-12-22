@@ -1,0 +1,64 @@
+#pragma once
+
+#include <physics.h>
+#include <raylib.h>
+#include <random>
+#include <entityAnimation.h>
+#include <entity.h>
+
+struct AssetManager;
+
+
+struct Zombie : Entity
+{
+	static constexpr int maxClimbHeight{2};
+
+	int currentState = STATE_WALKING;
+
+	float spawnStateTimer {1.0f};
+    	float changeStateTimer = 1;
+	float moveSpeed = 0;
+    float dirTimer = {3.0f};
+
+	Zombie()
+	{
+		physics.transform.w = 0.9f;
+		physics.transform.h = 1.8f;
+
+		life = getMaxLife();
+		hittable = true; 
+		isEnemy = true;
+		
+	}
+
+	EntityAnimation animation;
+
+	Vector2 &getPosition()
+	{
+		return physics.transform.pos;
+	}
+
+	void render(AssetManager &assetManager) override;
+
+	bool update(float deltaTime, EntityUpdateData entityUpdateData) override;
+
+	int getEntityType() { return EntityType_Slime; }
+
+	float getMaxLife() { return 20; };
+
+	enum
+	{
+		STATE_SPAWNING = 0,
+		STATE_STANDING, 
+		STATE_WALKING,
+		STATE_CHASING,
+		STATE_ATTACKING,
+		STATE_DYING
+
+	};
+
+
+
+};
+
+

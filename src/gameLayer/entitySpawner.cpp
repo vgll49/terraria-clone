@@ -166,7 +166,6 @@ void EntitySpawner::spawnEnemies(EntityHolder& entities, GameMap& map, Vector2 p
                 spawnPoint.y + 1.0f - slime->physics.transform.h / 2.0f
             };
 
-
         slime->teleport(spawnPoint);
         std::cout << "queueing spawning slime at x: " << spawnPoint.x << "and y: " << spawnPoint.y <<  '\n';
 

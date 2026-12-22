@@ -15,6 +15,7 @@
 #include <cmath>
 #include <physics.h>
 #include "entities/slime.h"
+#include "entities/zombie.h"
 #include "entities/droppedItem.h"
 #include <entityIdHolder.h>
 #include <player.h>
@@ -58,6 +59,18 @@ void spawnSlime(Vector2 position)
 
 	gameData.entities.entities[id] = std::make_unique<Slime>(slime);
 }
+
+void spawnZombie(Vector2 position)
+{
+	Zombie zombie;
+
+	zombie.physics.teleport(position);
+
+	auto id = gameData.entities.idHolder.getEntityIdAndIncrement();
+
+	gameData.entities.entities[id] = std::make_unique<Zombie>(zombie);
+}
+
 
 
 // move in items.h .cpp later 
@@ -121,6 +134,7 @@ bool initGame()
 
 	// Slime test
 	spawnSlime({18, 60});
+	spawnZombie({18, 60});
 	
 	
     return true;
@@ -481,25 +495,11 @@ bool updateGame()
 
 		ImGui::Begin("Debug Stuff");
 
-		if (ImGui::Button("Hurt a slime"))
-		{
-			for (auto &e : gameData.entities.entities)
-			{
-
-				if (e.second->getEntityType() == EntityType_Slime)
-				{	
-					e.second->onHit();
-					e.second->takeDamage(3);
-					break;
-				}
-
-			}
-		}
-
 		ImGui::SliderFloat("Camera zoom:", &gameData.camera.zoom, 10, 150);
 		ImGui::SliderFloat("Camera speed:", &CAMERA_SPEED, 5, 100);
 
 		if(ImGui::Button("spawn slime")) spawnSlime({30, 60});
+		if(ImGui::Button("spawn zombie")) spawnZombie({30, 60});
 
 		if (ImGui::Button("Copy"))
 		{

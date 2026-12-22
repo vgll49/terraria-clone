@@ -13,8 +13,9 @@ struct Slime : Entity
 {
 	static constexpr int maxClimbHeight{2};
 
-	int currentState = STATE_WONDERING;
+	int currentState = STATE_SPAWNING;
 	
+	float spawnStateTimer {1.0f};
 	float changeStateTimer = 1;
 	float jumpTimer = 5;
 	float moveSpeed = 0;
@@ -47,7 +48,8 @@ struct Slime : Entity
 
 	enum
 	{
-		STATE_WONDERING = 0,
+		STATE_SPAWNING = 0,
+		STATE_WONDERING, 
 		STATE_CHASING,
 		STATE_DYING
 

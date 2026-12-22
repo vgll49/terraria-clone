@@ -31,6 +31,21 @@ bool Slime::update(float deltaTime, EntityUpdateData entityUpdateData)
 {
 	if(life <= 0) currentState = STATE_DYING;
 
+	if (currentState == STATE_SPAWNING)
+	{
+		spawnStateTimer -= deltaTime;
+
+		if (spawnStateTimer > 0.0f)
+		{
+			// add animation
+			std::cout << "SPAWNING\n";
+		}
+		else
+		{
+			currentState = STATE_WONDERING;
+		}
+	}
+
 
 	changeStateTimer -= deltaTime;
 

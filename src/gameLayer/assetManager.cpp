@@ -44,6 +44,7 @@ void AssetManager::loadAllDefaultTextures()
     tree_textures = LoadTexture(RESOURCES_PATH "treetextures.png");
     player = LoadTexture(RESOURCES_PATH "player.png");
     slime = LoadTexture(RESOURCES_PATH "slime.png");
+    zombie = LoadTexture(RESOURCES_PATH "zombie.png");
 }
 
 void AssetManager::unloadAll()
@@ -53,6 +54,7 @@ void AssetManager::unloadAll()
     unloadTexture(tree_textures);
     unloadTexture(player);
     unloadTexture(slime);
+    unloadTexture(zombie);
 }
 
 void AssetManager::loadTexturePack(std::string name, std::string path)
@@ -65,4 +67,5 @@ void AssetManager::loadTexturePack(std::string name, std::string path)
     tree_textures = loadPackedTexture(packDirectory, "treetextures.png", RESOURCES_PATH "treetextures.png");
     player = loadPackedTexture(packDirectory, "player.png", RESOURCES_PATH "player.png");
     slime = loadPackedTexture(packDirectory, "slime.png", RESOURCES_PATH "slime.png");
+    zombie = loadPackedTexture(packDirectory, "zombie.png", RESOURCES_PATH "zombie.png");
 }
