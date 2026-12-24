@@ -1,6 +1,5 @@
 #pragma once
 #include <random>
-#include <raylib.h>
 
 // Returns a float in [min, max]
 float getRandomFloat(std::ranlux24_base &rng, float min, float max);

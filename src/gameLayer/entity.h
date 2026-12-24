@@ -5,8 +5,11 @@
 #include <random>
 #include <memory>
 #include <unordered_map>
+#include <gameMap.h>
 
 
+
+struct GameMap;
 struct AssetManager;
 struct EntityHolder;
 
@@ -20,6 +23,8 @@ enum EntityType
 
 struct EntityUpdateData
 {
+	const GameMap& map;
+
 	Vector2 playerPosition = {};
 
 	std::ranlux24_base &rng;

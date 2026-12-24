@@ -102,7 +102,7 @@ struct Block
 		}
 	}
 
-	bool isCollidable()
+	bool isCollidable() const
 	{
 		switch (type)
 		{
@@ -157,7 +157,7 @@ struct Block
 		}
 
 		return false;
-	}
+	} 
 };
 
 constexpr bool isWallBlock(std::uint16_t type)

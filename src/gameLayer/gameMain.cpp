@@ -193,6 +193,7 @@ bool updateGame()
 	{
 		EntityUpdateData updateData
 		{
+			gameData.gameMap,
 			gameData.player.getPosition(),
 			rng,
 			gameData.entities,

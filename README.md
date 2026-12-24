@@ -35,6 +35,7 @@ Later:
 
 Performance etc.
 - [ ] only one rng device for the whole game (expensive creation)
+- [ ] make seed usage consistent and get rid of under seeding. (Seed 64 bytes)
 
 
 Docs I used: 

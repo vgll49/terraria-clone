@@ -16,9 +16,13 @@ struct Zombie : Entity
 	int currentState = STATE_WALKING;
 
 	float spawnStateTimer {1.0f};
-    	float changeStateTimer = 1;
-	float moveSpeed = 0;
-    float dirTimer = {3.0f};
+    float changeStateTimer = 1;
+	float dirTimer{0.0f};
+	float moveSpeed{0.0f};
+	int dir{1};
+
+
+    bool canReachPlayer = false;
 
 	Zombie()
 	{
@@ -45,6 +49,8 @@ struct Zombie : Entity
 	int getEntityType() { return EntityType_Slime; }
 
 	float getMaxLife() { return 20; };
+
+	bool jumpableCollisionAhead(const EntityUpdateData& updateData, int dir);
 
 	enum
 	{
