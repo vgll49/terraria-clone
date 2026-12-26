@@ -51,16 +51,14 @@ void Zombie::render(AssetManager &assetManager)
 
 	auto aabb = getRectangleForEntity(physics.transform, 1, 2);
 
-    int textW{32};
-    int textH{64};
+    auto source = getTextureAtlas(animation.positionX, animation.positionY, 32, 64);
 
-    if (moveSpeed < 0) {
-        textW = -32;
-    }
+	if (dir < 0)
+		source.width = -source.width;
 
 	DrawTexturePro(
 		assetManager.zombie,
-		getTextureAtlas(animation.positionX, animation.positionY, textW, textH),
+		source,
 		aabb, // dest
 		{0, 0},// origin (top-left corner)
 		0.0f, // rotation
@@ -128,7 +126,7 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
 	{
         moveSpeed = 0;
         std::cout << "STANDING" << '\n';
-        animation.setAnimation(0, isMirrored());
+        animation.setAnimation(0);
 
 	}
 	break;
@@ -136,14 +134,12 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
     case STATE_WALKING:
 	{
 		if (moveSpeed) 
-			animation.setAnimation(1, isMirrored());
+			animation.setAnimation(1);
 		
         std::cout << "WALKING" << '\n';
 
             
         dirTimer -= deltaTime;
-
-		//std::cout << "dirTimer: " << dirTimer << '\n';
 
         if (dirTimer < 0)
 		{
@@ -162,7 +158,7 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
 	case STATE_CHASING:
 	{   
         std::cout << "CHASING" << '\n';
-        animation.setAnimation(1, isMirrored());
+        animation.setAnimation(1);
         moveSpeed = 2.0f;
 
         // PATHFINDING ALGO IN HERE CALLED!
@@ -173,7 +169,7 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
     
     case STATE_ATTACKING:
     {
-        animation.setAnimation(3, isMirrored());
+        animation.setAnimation(3);
     }
 
     break;

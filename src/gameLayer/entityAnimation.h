@@ -1,37 +1,35 @@
 #pragma once
 
+
 struct EntityAnimation
 {
-    int positionX = 0;
-    int positionY = 0;
-    bool reversePlayback = false;
 
-    float timer = 0.0f;
+	int positionX = 0;
+	int positionY = 0;
 
-    void update(float deltaTime, float frameDuration, int framesCount)
-    {
-        if (framesCount <= 0 || frameDuration <= 0.0f)
-            return;
+	float timer = 0;
 
-        timer -= deltaTime;
+	void update(float deltaTime, float frameDuration, int framesCount)
+	{
+		timer -= deltaTime;
 
-        if (timer <= 0.0f)
-        {
-            timer += frameDuration;
-            positionX += reversePlayback ? -1 : 1;
-        }
+		if (timer <= 0)
+		{
+			timer += frameDuration;
+			positionX++;
+		}
 
-        positionX = (positionX % framesCount + framesCount) % framesCount;
-    }
+		positionX %= framesCount;
 
-    void setAnimation(int animation, bool reverse = false)
-    {
-        if (positionY != animation || reversePlayback != reverse)
-        {
-            positionX = 0;
-            positionY = animation;
-            reversePlayback = reverse;
-            timer = 0.0f;
-        }
-    }
+	}
+
+	void setAnimation(int animation)
+	{
+		if (positionY != animation)
+		{
+			positionX = 0;
+			positionY = animation;
+		}
+	}
+
 };

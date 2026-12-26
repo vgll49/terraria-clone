@@ -52,11 +52,6 @@ struct Zombie : Entity
 
 	bool jumpableCollisionAhead(const EntityUpdateData& updateData, int dir);
 
-	bool isMirrored() const
-	{
-		return dir < 0;
-	}
-
 	enum
 	{
 		STATE_SPAWNING = 0,
