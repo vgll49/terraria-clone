@@ -128,7 +128,7 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
 	{
         moveSpeed = 0;
         std::cout << "STANDING" << '\n';
-        animation.setAnimation(0);
+        animation.setAnimation(0, isMirrored());
 
 	}
 	break;
@@ -136,7 +136,7 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
     case STATE_WALKING:
 	{
 		if (moveSpeed) 
-			animation.setAnimation(1);
+			animation.setAnimation(1, isMirrored());
 		
         std::cout << "WALKING" << '\n';
 
@@ -156,16 +156,13 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
 			moveSpeed = getRandomFloat(entityUpdateData.rng, 1, 2) * dir;
 			
         }
-				
-        // if(jumpableCollisionAhead(entityUpdateData, dir)) // insert the right case here then 
-        //    physics.jump(10);
     }
     break;
     
 	case STATE_CHASING:
 	{   
         std::cout << "CHASING" << '\n';
-        animation.setAnimation(1);
+        animation.setAnimation(1, isMirrored());
         moveSpeed = 2.0f;
 
         // PATHFINDING ALGO IN HERE CALLED!
@@ -176,7 +173,7 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
     
     case STATE_ATTACKING:
     {
-        animation.setAnimation(3);
+        animation.setAnimation(3, isMirrored());
     }
 
     break;
