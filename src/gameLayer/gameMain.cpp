@@ -20,6 +20,7 @@
 #include <entityIdHolder.h>
 #include <player.h>
 #include <entitySpawner.h>
+#include "pathfinding.h"
 
 
 
@@ -331,6 +332,18 @@ bool updateGame()
 		}
 	}
 
+	// Temporary pathfinding debug
+	const Vector2 playerPos = gameData.player.getPosition();
+
+	const TilePos current = gameData.gameMap.worldToTile(playerPos);
+
+	const auto neighbors = getReachableNeighbors(
+		gameData.gameMap,
+		current,
+		2,  // maxJumpHeight
+		2   // entityHeight (player is 2 tiles tall)
+	);
+
 	BeginMode2D(gameData.camera);
 
 	Vector2 topLeftView = GetScreenToWorld2D({0,0}, gameData.camera);
@@ -471,6 +484,9 @@ bool updateGame()
 		DrawRectangleLinesEx(rect, 0.1,
 			{20, 101, 250, 145});
 	}
+
+	// DEBUG DRAW
+	drawReachableNeighbors(neighbors);
 
 	for(auto &e : gameData.entities.entities)
 	{

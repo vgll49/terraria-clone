@@ -89,9 +89,9 @@ bool GameMap::isOutOfBounds(Vector2 pos) const
     return false;
 }
 
-std::pair<int, int> GameMap::worldToTile(Vector2 pos) const
+TilePos GameMap::worldToTile(Vector2 pos) const
 {
-    return std::pair<int, int>{
+    return TilePos{
         static_cast<int>(std::floor(pos.x)),
         static_cast<int>(std::floor(pos.y))
     };

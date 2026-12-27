@@ -2,7 +2,7 @@
 #include <vector>
 #include <blocks.h>
 #include <raylib.h>
-#include <utility> // pair
+#include <tilePos.h>
 
 enum class MapLayer
 {
@@ -44,6 +44,6 @@ struct GameMap
 
     bool isOutOfBounds(Vector2 pos) const;
 
-    std::pair<int, int> worldToTile(Vector2 pos) const;
+    TilePos worldToTile(Vector2 pos) const;
 };
 
