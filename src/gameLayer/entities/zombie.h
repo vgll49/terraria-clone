@@ -14,6 +14,7 @@ struct Zombie : Entity
 	static constexpr int maxClimbHeight{2};
 
 	int currentState = STATE_WALKING;
+	std::vector<TilePos> currentPath;
 
 	float spawnStateTimer {1.0f};
     float changeStateTimer = 1;
@@ -49,6 +50,8 @@ struct Zombie : Entity
 	int getEntityType() { return EntityType_Slime; }
 
 	float getMaxLife() { return 20; };
+
+	void followPath(float deltaTime);
 
 	bool jumpableCollisionAhead(const EntityUpdateData& updateData, int dir);
 

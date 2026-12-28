@@ -6,12 +6,26 @@
 #include <iostream>
 #include "droppedItem.h"
 #include "entityIdHolder.h"
+#include "pathfinding.h"
 
 
-// not sure if i need two funs or the strucutre makes sense
-// think about what i actually need to do here
-// when jump? which blocks to look at? 
-// (i dont always jump when collision), so  this makes no sense currently
+
+void Zombie::followPath(float deltaTime)
+{
+    if (currentPath.empty())
+        return;
+
+	/*
+	TODOS:
+	1. when to refresh path?
+	2. What if the player built smth? 
+	3. what if jumping
+	
+	*/
+
+    // Move towards next point
+}
+
 Vector2 lookAhead(EntityUpdateData &updateData, const int dir)
 {
 	
@@ -68,6 +82,10 @@ void Zombie::render(AssetManager &assetManager)
     DrawRectangleLinesEx(physics.transform.getAABB(), 0.1,
         {20, 101, 250, 145});
 
+	for (const auto& pos : currentPath)
+	{
+		DrawRectangle(pos.x, pos.y, 1, 1, Color{0, 255, 0, 120});
+	}
 }
 
 
@@ -90,8 +108,6 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
 		}
 	}
 
-
-
     changeStateTimer -= deltaTime;
 
 	if (changeStateTimer < 0)
@@ -101,9 +117,13 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
 
 		float distanceToPlayer = Vector2Distance(entityUpdateData.playerPosition, getPosition());
 
+		canReachPlayer = true;
 		if (distanceToPlayer < 20 && canReachPlayer)
 		{
-			//currentState = STATE_CHASING; 
+			currentState = STATE_CHASING; 
+
+			if(distanceToPlayer < 2)
+				currentState = STATE_ATTACKING;
 		}
 		else
 		{
@@ -161,7 +181,7 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
         animation.setAnimation(1);
         moveSpeed = 2.0f;
 
-        // PATHFINDING ALGO IN HERE CALLED!
+        currentPath = findPath(entityUpdateData.map, physics.getPosition(), entityUpdateData.playerPosition, maxClimbHeight, physics.transform.h);
         
         
 	}
@@ -177,7 +197,6 @@ bool Zombie::update(float deltaTime, EntityUpdateData entityUpdateData)
 
 	case STATE_DYING:
 	{
-		std::cout << "DYING OH NO" << '\n';
 		// call drop loot?
 		auto item = std::make_unique<DroppedItem>();
 

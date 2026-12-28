@@ -20,7 +20,7 @@ void EntitySpawner::update(EntityHolder& entities, GameMap& map, Vector2 player_
     }
 
     // Count pending enemy spawns as well.
-    std::cout << "curr enemies: " << currEnemies << '\n';
+    // std::cout << "curr enemies: " << currEnemies << '\n';
     
 
     if(currEnemies < maxEnemies)
