@@ -21,6 +21,7 @@
 #include <player.h>
 #include <entitySpawner.h>
 #include "pathfinding.h"
+#include "items.h"
 
 
 

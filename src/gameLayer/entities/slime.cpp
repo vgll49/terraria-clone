@@ -6,6 +6,7 @@
 #include <iostream>
 #include "droppedItem.h"
 #include "entityIdHolder.h"
+#include "items.h"
 
 
 
@@ -132,11 +133,11 @@ bool Slime::update(float deltaTime, EntityUpdateData entityUpdateData)
 	case STATE_DYING:
 	{
 		std::cout << "DYING OH NO" << '\n';
-		// call drop loot?
+		// call drop loot? Make member func and implementation based on unit. 
 		auto item = std::make_unique<DroppedItem>();
 
 		item->teleport(getPosition());
-		item->itemType = 1;
+		item->itemType = Item::woodPickaxe;
 
 		entityUpdateData.entityHolder.pendingSpawns.push_back(
 			std::move(item)

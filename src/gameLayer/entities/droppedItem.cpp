@@ -3,22 +3,32 @@
 #include <helpers.h>
 #include <entityIdHolder.h>
 #include <blocks.h>
-#include <iostream>
+#include <items.h>
 
-void DroppedItem::render(AssetManager &assetManager)
+void DroppedItem::render(AssetManager& assetManager)
 {
+    constexpr float blockRenderSize{1.0f};
+    constexpr float itemRenderSize{0.7f};
 
-	auto aabb = getRectangleForEntity(physics.transform, 1, 1);
+    const float renderSize = isItem(itemType)
+        ? itemRenderSize
+        : blockRenderSize;
 
-	DrawTexturePro(
-		assetManager.textures,
-		getTextureAtlas(itemType, 4, 32, 32),
-		aabb, // dest
-		{0, 0},// origin (top-left corner)
-		0.0f, // rotation
-		WHITE // tint
-	);
+    const Rectangle dest = getRectangleForEntity(
+        physics.transform, renderSize, renderSize
+    );
 
+    const Texture2D texture = getTextureForItemType(itemType, assetManager);
+    const Rectangle source = getTextureCoordonatesForItemType(itemType);
+
+    DrawTexturePro(
+        texture,
+        source,
+        dest,
+        {0, 0},
+        0.0f,
+        WHITE
+    );
 }
 
 int DroppedItem::maxStackSize(int itemType) {

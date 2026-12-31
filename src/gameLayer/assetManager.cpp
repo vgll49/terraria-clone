@@ -17,11 +17,6 @@ Texture2D loadPackedTexture(
     if (FileExists(packedPathString.c_str()))
         return LoadTexture(packedPathString.c_str());
 
-        std::cout << "Working directory: " << fs::current_path() << '\n';
-    std::cout << "Pack directory: " << fs::absolute(packDirectory) << '\n';
-    std::cout << "Packed texture: " << fs::absolute(packedPath) << '\n';
-
-    // std::string_view here because raylib needs null terminated strings (C-style string)
     const std::string defaultPathString = defaultPath.string();
     return LoadTexture(defaultPathString.c_str());
 }
@@ -45,6 +40,7 @@ void AssetManager::loadAllDefaultTextures()
     player = LoadTexture(RESOURCES_PATH "player.png");
     slime = LoadTexture(RESOURCES_PATH "slime.png");
     zombie = LoadTexture(RESOURCES_PATH "zombie.png");
+    items = LoadTexture(RESOURCES_PATH "items.png");
 }
 
 void AssetManager::unloadAll()
@@ -55,6 +51,7 @@ void AssetManager::unloadAll()
     unloadTexture(player);
     unloadTexture(slime);
     unloadTexture(zombie);
+    unloadTexture(items);
 }
 
 void AssetManager::loadTexturePack(std::string name, std::string path)
@@ -68,4 +65,5 @@ void AssetManager::loadTexturePack(std::string name, std::string path)
     player = loadPackedTexture(packDirectory, "player.png", RESOURCES_PATH "player.png");
     slime = loadPackedTexture(packDirectory, "slime.png", RESOURCES_PATH "slime.png");
     zombie = loadPackedTexture(packDirectory, "zombie.png", RESOURCES_PATH "zombie.png");
+    zombie = loadPackedTexture(packDirectory, "items.png", RESOURCES_PATH "items.png");
 }
